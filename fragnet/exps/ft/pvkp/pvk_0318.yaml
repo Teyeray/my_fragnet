@@ -1,0 +1,54 @@
+seed: 123
+model_version: gat2
+exp_dir: exps/ft/pvkp
+device: gpu
+# 特征维度
+atom_features: 167
+frag_features: 167
+edge_features: 17
+fedge_in: 6
+fbond_edge_in: 6
+
+# 预训练模型位置
+pretrain:
+  model_version: gat2
+  num_layer: 4
+  drop_ratio: 0.2 
+  num_heads: 4
+  emb_dim: 128
+  chkpoint_name: exps/pt/unimol_exp1s4/pt.pt
+  loss: mse
+  batch_size: 128
+  es_patience: 500
+  lr: 1e-4
+  n_epochs: 20000
+  n_classes: 1
+
+# 微调超参数
+finetune:
+  n_multi_task_heads: 0
+  batch_size: 16
+  checkpoint_name: exps/ft/pvkp/ft_0318.pt
+  lr: 1e-4
+  model:
+    n_classes: 1
+    num_layer: 4
+    drop_ratio: 0.1
+    num_heads: 4
+    emb_dim: 128
+    h1: 128
+    h2: 1024
+    h3: 1024
+    h4: 512
+    act: relu
+    fthead: FTHead3
+  n_epochs: 10000
+  target_type: regr   # regr | clsf
+  loss: mse
+  es_patience: 100    # 早停耐心
+  train:
+    path: finetune_data/pvkp/0318/train.csv
+  val:
+    path: finetune_data/pvkp/0318/val.csv
+  test:
+    path: finetune_data/pvkp/0318/tesv.csv
