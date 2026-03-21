@@ -738,7 +738,7 @@ def create_data(data, frag_type='brics'):
         smiles = item.smiles
     
     
-        graph, frags = get_frags(smiles, frag_type=frag_type)
+        graph, frags = get_frags(smiles)
         # get the atoms that belong to each fragment
         atoms_in_frags = get_atoms_in_frags(graph)
     

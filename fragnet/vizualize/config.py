@@ -10,12 +10,13 @@ MODEL_PATH = f'{MODEL_CONFIG_PATH}/h4/ft.pt'
 
 PROP_LIST=[
     "Solubility",
-    "Solubility (tuned)", 
+    "Solubility (tuned)",
     # "Solubility (Multi-Frag)",
-    "Solubility (Multi-Frag, tuned)", 
-    "Lipophilicity", 
-    "Energy", 
-    "DRP"]
+    "Solubility (Multi-Frag, tuned)",
+    "Lipophilicity",
+    "Energy",
+    "DRP",
+    "PCE"]
 
 PROP_NAME_LIST=[
     "In logS units",

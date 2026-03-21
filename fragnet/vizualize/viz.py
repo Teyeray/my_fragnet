@@ -632,6 +632,7 @@ class FragNetVizApp:
         
 
         self.model = model
+        self.args = args
         self.dataset = FinetuneData(target_name='log_sol', data_type='exp1s')
         self.viz_model = FragNetViz(num_layer=args.finetune.model.num_layer, drop_ratio=args.finetune.model.drop_ratio, 
                                 num_heads=args.finetune.model.num_heads, emb_dim=args.finetune.model.emb_dim,
@@ -951,10 +952,11 @@ class FragNetVizApp:
         
         with torch.no_grad():
             if prop_type in PROP_LIST:
-                pred_no_mask = model_no_mask(batch)
+                result = model_no_mask(batch)
+                pred_no_mask = result[0] if isinstance(result, tuple) else result
             elif prop_type == 'Energy':
                 _, _, _, pred_no_mask = model_no_mask(batch)
-        
+
         return pred_no_mask
 
     def _mask_prediction(self, dataset, prop_type, atom_mask_individual):
@@ -968,15 +970,22 @@ class FragNetVizApp:
         else:
             pretrain_model = self.viz_model.pretrain
         
+        ft_model_cfg = self.args.finetune.model if hasattr(self, 'args') and hasattr(self.args, 'finetune') else None
         model_mask = FragNetFineTuneViz(
             n_classes=getattr(self.model, 'n_classes', 1),
             atom_features=pretrain_model.layers[0].atom_in,
             frag_features=pretrain_model.layers[0].frag_in,
             edge_features=pretrain_model.layers[0].edge_in,
             num_layer=len(pretrain_model.layers),
-            drop_ratio=0.15,
-            num_heads=4,
-            emb_dim=128,
+            drop_ratio=ft_model_cfg.drop_ratio if ft_model_cfg else 0.15,
+            num_heads=ft_model_cfg.num_heads if ft_model_cfg else 4,
+            emb_dim=ft_model_cfg.emb_dim if ft_model_cfg else 128,
+            h1=ft_model_cfg.h1 if ft_model_cfg else 256,
+            h2=ft_model_cfg.h2 if ft_model_cfg else 256,
+            h3=ft_model_cfg.h3 if ft_model_cfg else 256,
+            h4=ft_model_cfg.h4 if ft_model_cfg else 256,
+            act=ft_model_cfg.act if ft_model_cfg else 'celu',
+            fthead=ft_model_cfg.fthead if ft_model_cfg else 'FTHead3',
             apply_mask=True,
             atom_mask_individual=atom_mask_individual)
         
@@ -1003,10 +1012,11 @@ class FragNetVizApp:
         
         with torch.no_grad():
             if prop_type in PROP_LIST:
-                pred_mask = model_mask(batch)
+                result = model_mask(batch)
+                pred_mask = result[0] if isinstance(result, tuple) else result
             elif prop_type == 'Energy':
                 _, _, _, pred_mask = model_mask(batch)
-        
+
         return pred_mask
 
     def calc_bond_contributions(self, data_item, prop_type='Solubility'):
@@ -1060,15 +1070,22 @@ class FragNetVizApp:
         else:
             pretrain_model = self.viz_model.pretrain
         
+        ft_model_cfg = self.args.finetune.model if hasattr(self, 'args') and hasattr(self.args, 'finetune') else None
         model_mask = FragNetFineTuneViz(
             n_classes=getattr(self.model, 'n_classes', 1),
             atom_features=pretrain_model.layers[0].atom_in,
             frag_features=pretrain_model.layers[0].frag_in,
             edge_features=pretrain_model.layers[0].edge_in,
             num_layer=len(pretrain_model.layers),
-            drop_ratio=0.15,
-            num_heads=4,
-            emb_dim=128,
+            drop_ratio=ft_model_cfg.drop_ratio if ft_model_cfg else 0.15,
+            num_heads=ft_model_cfg.num_heads if ft_model_cfg else 4,
+            emb_dim=ft_model_cfg.emb_dim if ft_model_cfg else 128,
+            h1=ft_model_cfg.h1 if ft_model_cfg else 256,
+            h2=ft_model_cfg.h2 if ft_model_cfg else 256,
+            h3=ft_model_cfg.h3 if ft_model_cfg else 256,
+            h4=ft_model_cfg.h4 if ft_model_cfg else 256,
+            act=ft_model_cfg.act if ft_model_cfg else 'celu',
+            fthead=ft_model_cfg.fthead if ft_model_cfg else 'FTHead3',
             apply_mask=True,
             bond_mask=bond_mask)
         
@@ -1095,10 +1112,11 @@ class FragNetVizApp:
         
         with torch.no_grad():
             if prop_type in PROP_LIST:
-                pred_mask = model_mask(batch)
+                result = model_mask(batch)
+                pred_mask = result[0] if isinstance(result, tuple) else result
             elif prop_type == 'Energy':
                 _, _, _, pred_mask = model_mask(batch)
-        
+
         return pred_mask
 
     def get_all_contributions(self, prop_type='Solubility'):
@@ -1205,15 +1223,22 @@ class FragNetVizApp:
         else:
             pretrain_model = self.viz_model.pretrain
         
+        ft_model_cfg = self.args.finetune.model if hasattr(self, 'args') and hasattr(self.args, 'finetune') else None
         model_mask = FragNetFineTuneViz(
             n_classes=getattr(self.model, 'n_classes', 1),
             atom_features=pretrain_model.layers[0].atom_in,
             frag_features=pretrain_model.layers[0].frag_in,
             edge_features=pretrain_model.layers[0].edge_in,
             num_layer=len(pretrain_model.layers),
-            drop_ratio=0.15,
-            num_heads=4,
-            emb_dim=128,
+            drop_ratio=ft_model_cfg.drop_ratio if ft_model_cfg else 0.15,
+            num_heads=ft_model_cfg.num_heads if ft_model_cfg else 4,
+            emb_dim=ft_model_cfg.emb_dim if ft_model_cfg else 128,
+            h1=ft_model_cfg.h1 if ft_model_cfg else 256,
+            h2=ft_model_cfg.h2 if ft_model_cfg else 256,
+            h3=ft_model_cfg.h3 if ft_model_cfg else 256,
+            h4=ft_model_cfg.h4 if ft_model_cfg else 256,
+            act=ft_model_cfg.act if ft_model_cfg else 'celu',
+            fthead=ft_model_cfg.fthead if ft_model_cfg else 'FTHead3',
             apply_mask=True,
             fbond_mask=fbond_mask)
         
@@ -1240,8 +1265,9 @@ class FragNetVizApp:
         
         with torch.no_grad():
             if prop_type in PROP_LIST:
-                pred_mask = model_mask(batch)
+                result = model_mask(batch)
+                pred_mask = result[0] if isinstance(result, tuple) else result
             elif prop_type == 'Energy':
                 _, _, _, pred_mask = model_mask(batch)
-        
+
         return pred_mask

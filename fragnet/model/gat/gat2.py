@@ -58,6 +58,9 @@ class FragNetLayerA(nn.Module):
     ):
         super().__init__()
 
+        self.atom_in = atom_in
+        self.frag_in = frag_in
+        self.edge_in = edge_in
         self.add_frag_self_loops = add_frag_self_loops
         self.return_attentions = return_attentions
         self.edge_out = edge_out
@@ -240,16 +243,17 @@ class FragNetLayerA(nn.Module):
 
         
         edge_attr_fbond_graph = self.edge_attr_fbond_embed(edge_attr_fbond_graph)
-
         flipped_pairs = find_flipped_pairs(edge_attr_fbond_graph.numpy())
+        #flipped_pairs = find_flipped_pairs(edge_attr_fbond_graph.detach().numpy())
         flipped_pairs_values = list(flipped_pairs.values())
         
         # apply the mask for fragment bond
         if self.frag_bond_mask is not None:
             with torch.no_grad():
-                print('applying fragment bond mask')
-                edge_attr_fbond_graph[ flipped_pairs_values[self.frag_bond_mask][0], :] = 0.0
-                edge_attr_fbond_graph[ flipped_pairs_values[self.frag_bond_mask][1], :] = 0.0
+                pair_idx = self.frag_bond_mask // 2
+                if pair_idx < len(flipped_pairs_values):
+                    edge_attr_fbond_graph[ flipped_pairs_values[pair_idx][0], :] = 0.0
+                    edge_attr_fbond_graph[ flipped_pairs_values[pair_idx][1], :] = 0.0
                 
                 
         ea_fbonds = edge_attr_fbond_graph.repeat(self.num_heads, 1, 1).permute(1, 0, 2)
@@ -273,10 +277,10 @@ class FragNetLayerA(nn.Module):
         # coefficients corresponding to the neighbors. [since we are considering edge features when finding the
         # attention coefficients, should we use something like attn_probs[..., None]*(hj+ea_bonds) or
         node_feats_sum_fb = scatter_add(
-            src=node_feats_fb, index=target, dim=0
+            src=node_feats_fb, index=target, dim=0, dim_size=num_nodes_fb
         )  # get the sum of neighboring node features
         summed_attn_weights_fbonds = scatter_add(
-            attn_probs, source, dim=0
+            attn_probs, source, dim=0, dim_size=num_nodes_fb
         )  # sum of attention weights attributable to the target atom
 
         new_fbond_features = node_feats_sum_fb.view(num_nodes_fb, -1)
