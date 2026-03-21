@@ -61,6 +61,12 @@ def resolve_prop_model(prop_type):
         viz = FragNetVizApp(model_config, chkpt_path, 'energy')
         prop_prediction = viz.calc_weights(selected)
 
+    elif prop_type == 'PCE':
+        model_config = './fragnet/exps/ft/pvkp/config.yaml'
+        chkpt_path = './fragnet/exps/ft/pvkp/ft.pt'
+        viz = FragNetVizApp(model_config, chkpt_path)
+        prop_prediction = viz.calc_weights(selected)
+
     return viz, prop_prediction, model_config, chkpt_path
 
 def resolve_DRP(smiles, cell_line, cell_line_df):
@@ -85,8 +91,8 @@ st.sidebar.markdown('---')
 st.sidebar.subheader("⚙️ Configuration")
 prop_type = st.sidebar.radio(
     "Property Type",
-    ["Solubility", "Lipophilicity"],
-    captions = ["In logS units", "Lipophilicity coefficient"],
+    ["Solubility", "Lipophilicity", "PCE"],
+    captions = ["In logS units", "Lipophilicity coefficient", "Power conversion efficiency (%)"],
     help="Select the molecular property to predict and visualize"
 )
 
@@ -138,7 +144,7 @@ st.sidebar.markdown('---')
 
 #     st.sidebar.write(f'selected cell line: {cell_line}')
 
-if prop_type in ["Solubility", "Lipophilicity", "Energy"]:
+if prop_type in ["Solubility", "Lipophilicity", "Energy", "PCE"]:
     viz, prop_prediction, model_config, chkpt_path = resolve_prop_model(prop_type)
 
 
@@ -150,6 +156,8 @@ with st.sidebar:
         st.metric(label="📊 Predicted Lipophilicity", value=f"{prop_prediction:.4f}")
     elif prop_type == "Energy":
         st.metric(label="📊 Predicted Energy", value=f"{prop_prediction:.4f}")
+    elif prop_type == "PCE":
+        st.metric(label="📊 Predicted PCE (%)", value=f"{prop_prediction:.4f}")
 
 
 col1, col2, col3 = st.columns(3)
